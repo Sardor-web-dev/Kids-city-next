@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Product } from '@/lib/store';
+import { photo } from '@/lib/img';
 import { addSwing } from './motion';
 import { HangerSvg } from './Hanger';
 
@@ -50,7 +51,7 @@ export default function HangItem({
         <span className="card">
           <span className="clip l" />
           <span className="clip r" />
-          <img src={product.image} alt="" draggable={false} loading={group === 'hero' ? undefined : 'lazy'} />
+          <img {...photo(product.image, '(max-width: 820px) 27vw, 200px', 640)} alt="" draggable={false} loading={group === 'hero' ? undefined : 'lazy'} />
         </span>
       </span>
     </a>

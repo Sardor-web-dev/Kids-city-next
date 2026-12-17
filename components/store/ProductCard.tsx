@@ -4,6 +4,7 @@ import { forwardRef, MouseEvent } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { formatPrice, tintOf, type Product } from '@/lib/store';
+import { photo } from '@/lib/img';
 import { useShopper } from './StoreProvider';
 import Heart from './Heart';
 
@@ -28,7 +29,9 @@ const ProductCard = forwardRef<HTMLDivElement, { product: Product; big?: boolean
         className={`kc-c ${big ? 'big' : ''}`}
       >
         <a href={`/products/${p.id}`} className={`ph ${tintOf(p.id)}`} onClick={open} aria-label={p.name}>
-          <img src={p.image} alt="" loading={priority ? undefined : 'lazy'} />
+          <img
+            {...photo(p.image, big ? '(max-width: 620px) 100vw, 50vw' : '(max-width: 620px) 50vw, (max-width: 1000px) 33vw, 25vw')}
+            alt="" loading={priority ? undefined : 'lazy'} />
           {fit !== null && (
             <span className="fit">
               <i />

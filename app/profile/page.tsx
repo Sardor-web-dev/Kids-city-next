@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { signIn, signOut, useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatPrice } from '@/lib/store';
+import { photo } from '@/lib/img';
 
 type OrderItem = { id: number; name: string; Image: string; quantity: number; selectedSize?: string; price?: number };
 type Order = { id: string; createdAt: string; status: string; total?: number; items: OrderItem[] };
@@ -91,7 +92,7 @@ export default function Profile() {
                 </div>
                 {o.items.map((it, i) => (
                   <div key={i} className="kc-row" style={{ flexWrap: 'nowrap' }}>
-                    <img src={it.Image} alt="" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', flex: 'none' }} />
+                    <img {...photo(it.Image, '56px', 384)} alt="" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', flex: 'none' }} />
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 500 }}>{it.name}</div>
                       <span className="kc-dim" style={{ fontSize: 15 }}>

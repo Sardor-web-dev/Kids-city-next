@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ChevronRight } from 'lucide-react';
 import type { Gender, Product } from '@/lib/store';
+import { photo } from '@/lib/img';
 import { softMotion } from './motion';
 import { useGenderLink } from './Header';
 import Reveal from './Reveal';
@@ -49,7 +50,7 @@ function Tile({ gender, items, delay }: { gender: Gender; items: Product[]; dela
         <span className="fan" aria-hidden="true">
           {items.slice(0, 3).map((p, i) => (
             <span key={p.id} className={`f f${i}`}>
-              <img src={p.image} alt="" loading="lazy" />
+              <img {...photo(p.image, '230px', 640)} alt="" loading="lazy" />
             </span>
           ))}
         </span>

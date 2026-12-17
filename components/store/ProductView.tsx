@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useCart } from '@/contexts/CartContext';
 import { formatPrice, sizeForHeight, tintOf, type Product } from '@/lib/store';
+import { photo } from '@/lib/img';
 import { useShopper } from './StoreProvider';
 import { flyToBag } from './fly';
 import Heart from './Heart';
@@ -39,7 +40,7 @@ export default function ProductView({ product: p }: { product: Product }) {
   return (
     <div className="kc-pp">
       <div className={`ph ${tintOf(p.id)}`}>
-        <img ref={img} src={p.image} alt={p.name} />
+        <img ref={img} {...photo(p.image, '(max-width: 820px) 100vw, 50vw')} alt={p.name} />
         <Heart product={p} />
       </div>
       <div className="info">

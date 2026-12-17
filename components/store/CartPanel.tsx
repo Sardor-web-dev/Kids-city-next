@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Minus, Plus } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { formatPrice, tintOf } from '@/lib/store';
+import { photo } from '@/lib/img';
 
 type Done = { name: string; phone: string };
 const CONTACT_KEY = 'kc-contact';
@@ -146,7 +147,7 @@ export default function CartPanel({ onClose, page = false }: { onClose?: () => v
             {lines.map(l => (
               <div className="kc-li" key={l.key}>
                 <Link href={`/products/${l.id}`} className={`t ${tintOf(l.id)}`} onClick={onClose}>
-                  <img src={l.image} alt="" />
+                  <img {...photo(l.image, '96px', 384)} alt="" />
                 </Link>
                 <div>
                   <b style={{ fontWeight: 500, lineHeight: 1.25, display: 'block' }}>{l.name}</b>

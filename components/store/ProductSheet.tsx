@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useCart } from '@/contexts/CartContext';
 import { formatPrice, sizeForHeight, tintOf, type Product } from '@/lib/store';
+import { photo } from '@/lib/img';
 import { useShopper } from './StoreProvider';
 import { flyToBag } from './fly';
 import Heart from './Heart';
@@ -57,7 +58,7 @@ export default function ProductSheet({ product, onClose }: { product: Product | 
           {p && (
             <>
               <div className={`im ${tintOf(p.id)}`}>
-                <img ref={imgRef} src={p.image} alt={p.name} />
+                <img ref={imgRef} {...photo(p.image, '(max-width: 620px) 100vw, 560px')} alt={p.name} />
                 <Heart product={p} />
                 <Dialog.Close className="x" aria-label={t('close')}>
                   <X />

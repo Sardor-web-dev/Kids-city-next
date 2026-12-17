@@ -12,7 +12,8 @@ export function flyToBag(from: HTMLElement | null, image: string) {
   const f = document.createElement('div');
   f.className = 'kc-fly';
   const img = document.createElement('img');
-  img.src = image;
+  // берём уже загруженную картинку из карточки, чтобы не качать оригинал заново
+  img.src = (from instanceof HTMLImageElement && from.currentSrc) || image;
   img.alt = '';
   f.append(img);
   document.body.append(f);
