@@ -31,7 +31,7 @@ export default function Profile() {
         <div>
           <h1 className="kc-h2">{t('signedOutTitle')}</h1>
           <p style={{ fontSize: 18 }}>{t('profileText')}</p>
-          <button className="kc-btn y" onClick={() => signIn(undefined, { callbackUrl: '/profile' })}>
+          <button className="kc-btn" onClick={() => signIn(undefined, { callbackUrl: '/profile' })}>
             {t('signIn')}
           </button>
         </div>

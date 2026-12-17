@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
-/** Блок мягко выезжает снизу, когда до него докрутили. */
+/** Блок проявляется из лёгкого размытия и поднимается, когда до него докрутили. */
 export default function Reveal({
   children,
   delay = 0,
@@ -24,10 +24,10 @@ export default function Reveal({
   return (
     <Tag
       className={className}
-      initial={{ opacity: 0, y: 46 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 28, filter: 'blur(10px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-      transition={{ y: { duration: 1, ease: [0.19, 1, 0.22, 1], delay }, opacity: { duration: 0.5, delay } }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay }}
     >
       {children}
     </Tag>

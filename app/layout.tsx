@@ -1,4 +1,4 @@
-import { Geist_Mono, M_PLUS_Rounded_1c, Rubik } from 'next/font/google';
+import { Geist_Mono, Onest } from 'next/font/google';
 import './globals.css';
 import './store.css';
 import { getLocale } from 'next-intl/server';
@@ -11,23 +11,11 @@ import { Toaster } from '@/components/ui/sonner';
 import LayoutWrapper from '@/components/custom/LayoutWrapper';
 import { FavoritesProvider } from '@/contexts/FavoritesContext';
 import StoreProvider from '@/components/store/StoreProvider';
-import { seasonOf } from '@/lib/store';
 
-// Заголовки: округлый жирный шрифт, как буквы на логотипе. Текст: Rubik.
-const display = M_PLUS_Rounded_1c({
-  variable: '--font-display',
-  subsets: ['latin', 'cyrillic'],
-  weight: ['800', '900'],
-  display: 'swap',
-  // В шрифте сотни кусков с японскими знаками. Без preload браузер качает
-  // только нужные (латиница и кириллица), а не 1,5 МБ на каждой странице.
-  preload: false,
-});
-
-const body = Rubik({
+// Один шрифт на всё: Onest. Спокойный гротеск с кириллицей, по духу близкий к San Francisco.
+const body = Onest({
   variable: '--font-body',
   subsets: ['latin', 'latin-ext', 'cyrillic'],
-  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
@@ -80,10 +68,10 @@ export default async function RootLayout({
   const locale = await getLocale();
   const session = await getServerSession();
   return (
-    <html lang={locale} className={`${display.variable} ${body.variable} ${geistMono.variable}`}>
+    <html lang={locale} className={`${body.variable} ${geistMono.variable}`}>
       <head>
         <link rel="icon" href="https://www.kidscity.uz/favicon.ico" />
-        <meta name="theme-color" content="#2440e0" />
+        <meta name="theme-color" content="#fbfaf7" />
         {/* Google Search console */}
         <meta
           name="google-site-verification"
@@ -128,7 +116,7 @@ export default async function RootLayout({
             <CartProvider>
               <FavoritesProvider>
                 <StoreProvider>
-                  <LayoutWrapper season={seasonOf()}>
+                  <LayoutWrapper>
                     {children}
                     <Toaster position="top-center" />
                   </LayoutWrapper>

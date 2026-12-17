@@ -62,7 +62,7 @@ export default function ProductView({ product: p }: { product: Product }) {
           }}
         />
         {hint && <p className="kc-err">{t('chooseSize')}</p>}
-        <button className="kc-btn y big" onClick={onAdd}>
+        <button className="kc-btn big" onClick={onAdd}>
           {size === null ? t('chooseSize') : t('addToCart')}
         </button>
         <p className="kc-note">{t('deliveryNote')}</p>

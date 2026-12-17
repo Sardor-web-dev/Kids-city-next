@@ -1,37 +1,44 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { startFlakes, softMotion, type Season } from './motion';
+import { softMotion } from './motion';
 import { useGenderLink } from './Header';
 
-export default function Footer({ season }: { season: Season }) {
+/** Подвал в духе Apple: мелко, спокойно, всё по колонкам. Сверху полоска цветами пакета с логотипа. */
+export default function Footer() {
   const t = useTranslations('Store');
-  const host = useRef<HTMLElement>(null);
-  const cv = useRef<HTMLCanvasElement>(null);
   const genderLink = useGenderLink();
 
-  useEffect(() => {
-    if (!host.current || !cv.current) return;
-    return startFlakes(cv.current, host.current, season);
-  }, [season]);
-
   return (
-    <footer ref={host} className="kc kc-ft" data-theme={season}>
-      <div className="kc-w">
-        <div style={{ display: 'grid', gap: 6 }}>
-          <b style={{ fontSize: 20 }}>Kids City</b>
-          <span style={{ maxWidth: '32ch' }}>{t('footerAbout')}</span>
-          <a href="tel:+998973970034" style={{ fontWeight: 700, fontSize: 20 }}>
+    <footer className="kc kc-ft">
+      <div className="stripe" aria-hidden="true">
+        <i /> <i /> <i /> <i />
+      </div>
+      <div className="kc-w cols">
+        <div className="brand">
+          <img src="/store/logo.webp" alt="Kids City" width={440} height={96} />
+          <p>{t('footerAbout')}</p>
+          <a href="tel:+998973970034" className="ph kc-num">
             +998 97 397 00 34
           </a>
         </div>
-        <nav aria-label="Kids City">
+        <nav aria-label={t('catalogue')}>
+          <b>{t('footerShop')}</b>
           <Link {...genderLink('girl')}>{t('navGirls')}</Link>
           <Link {...genderLink('boy')}>{t('navBoys')}</Link>
+          <Link href="/#new">{t('navNew')}</Link>
+          <Link href="/catalogue">{t('catalogue')}</Link>
+        </nav>
+        <nav aria-label={t('footerHelp')}>
+          <b>{t('footerHelp')}</b>
           <Link href="/#shop">{t('navShop')}</Link>
           <Link href="/#faq">{t('navFaq')}</Link>
+          <Link href="/profile">{t('profile')}</Link>
+          <Link href="/favorites">{t('favorites')}</Link>
+        </nav>
+        <nav aria-label={t('footerFollow')}>
+          <b>{t('footerFollow')}</b>
           <a href="https://www.instagram.com/kids_city_sam" target="_blank" rel="noopener noreferrer">
             Instagram
           </a>
@@ -39,14 +46,13 @@ export default function Footer({ season }: { season: Season }) {
             Telegram
           </a>
         </nav>
+      </div>
+      <div className="kc-w legal">
+        <span>© {new Date().getFullYear()} Kids City, {t('city')}</span>
         <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: softMotion() ? 'smooth' : 'auto' })}>
           {t('toTop')} ↑
         </button>
       </div>
-      <div className="wd" aria-hidden="true">
-        Kids City
-      </div>
-      <canvas ref={cv} aria-hidden="true" />
     </footer>
   );
 }

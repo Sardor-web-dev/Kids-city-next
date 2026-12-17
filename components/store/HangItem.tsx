@@ -5,29 +5,31 @@ import type { Product } from '@/lib/store';
 import { addSwing } from './motion';
 import { HangerSvg } from './Hanger';
 
-/** Фото вещи на вешалке. Качается при наведении и когда тянут ленту. */
+/** Фото вещи на проволочной вешалке. Качается от курсора, ленты и прокрутки штанги. */
 export default function HangItem({
   product,
   index = 0,
   onOpen,
   canOpen = () => true,
   startKick = 0,
+  group = 'hero',
 }: {
   product: Product;
   index?: number;
   onOpen: (p: Product) => void;
   canOpen?: () => boolean;
   startKick?: number;
+  group?: string;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const swing = useRef<ReturnType<typeof addSwing> | null>(null);
 
   useEffect(() => {
     if (!ref.current) return;
-    const s = addSwing(ref.current, 15 + (index % 3) * 3, startKick);
+    const s = addSwing(ref.current, 14 + (index % 3) * 3, startKick, group);
     swing.current = s;
     return () => s.remove();
-  }, [index, startKick]);
+  }, [index, startKick, group]);
 
   return (
     <a
@@ -36,7 +38,7 @@ export default function HangItem({
       href={`/products/${product.id}`}
       aria-label={product.name}
       draggable={false}
-      onPointerEnter={e => e.pointerType === 'mouse' && swing.current?.kick(index % 2 ? 5 : -5)}
+      style={{ '--d': `${index * 70}ms` } as React.CSSProperties}
       onClick={e => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
@@ -48,7 +50,7 @@ export default function HangItem({
         <span className="card">
           <span className="clip l" />
           <span className="clip r" />
-          <img src={product.image} alt="" draggable={false} loading={index > 2 ? 'lazy' : undefined} />
+          <img src={product.image} alt="" draggable={false} loading={group === 'hero' ? undefined : 'lazy'} />
         </span>
       </span>
     </a>

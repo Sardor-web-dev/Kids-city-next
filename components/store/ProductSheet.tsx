@@ -85,7 +85,7 @@ export default function ProductSheet({ product, onClose }: { product: Product | 
                 />
                 {hint && <p className="kc-err">{t('chooseSize')}</p>}
                 <p className="kc-note">{t('deliveryNote')}</p>
-                <button className="kc-btn y big" onClick={onAdd}>
+                <button className="kc-btn big" onClick={onAdd}>
                   {size === null ? t('chooseSize') : t('addToCart')}
                 </button>
                 <Link href={`/products/${p.id}`} className="kc-crumb" onClick={onClose} style={{ justifySelf: 'start' }}>

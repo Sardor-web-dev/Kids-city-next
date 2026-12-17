@@ -255,7 +255,7 @@ export default function CartPanel({ onClose, page = false }: { onClose?: () => v
                 </div>
               </fieldset>
               {error && <p className="kc-err">{error}</p>}
-              <button className="kc-btn y big" disabled={sending}>
+              <button className="kc-btn big" disabled={sending}>
                 {sending ? t('sending') : t('placeOrder')}
               </button>
             </form>

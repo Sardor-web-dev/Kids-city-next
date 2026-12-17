@@ -13,7 +13,7 @@ export default async function StatusPage({ big, title, text }: { big?: string; t
         </h1>
         <p style={{ fontSize: 18 }}>{text}</p>
         <div className="kc-row" style={{ justifyContent: 'center' }}>
-          <Link href="/" className="kc-btn y">
+          <Link href="/" className="kc-btn">
             {t('toShop')}
           </Link>
           <a href="tel:+998973970034" className="kc-btn ice">

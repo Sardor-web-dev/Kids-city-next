@@ -53,24 +53,24 @@ html {
 :root {
   /* Цвета логотипа Kids City: синий, жёлтый, красный, зелёный */
   --radius: 1.25rem;
-  --background: #ffffff;
-  --foreground: #141a4a;
+  --background: #fbfaf7;
+  --foreground: #1d1d1f;
   --card: #ffffff;
-  --card-foreground: #141a4a;
+  --card-foreground: #1d1d1f;
   --popover: #ffffff;
-  --popover-foreground: #141a4a;
-  --primary: #2440e0;
+  --popover-foreground: #1d1d1f;
+  --primary: #2a44d8;
   --primary-foreground: #ffffff;
-  --secondary: #e8eeff;
-  --secondary-foreground: #141a4a;
-  --muted: #eef1ff;
-  --muted-foreground: #545b86;
-  --accent: #ffcb3d;
-  --accent-foreground: #141a4a;
+  --secondary: #efeee9;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f2f1ed;
+  --muted-foreground: #6e6e73;
+  --accent: #f6d24f;
+  --accent-foreground: #1d1d1f;
   --destructive: #e2452f;
-  --border: #d9def3;
-  --input: #c9d0ec;
-  --ring: #2440e0;
+  --border: #e4e2dc;
+  --input: #e4e2dc;
+  --ring: #2a44d8;
   --chart-1: #2440e0;
   --chart-2: #ffcb3d;
   --chart-3: #15894a;

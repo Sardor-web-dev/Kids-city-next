@@ -15,8 +15,8 @@ export default function ShopSection() {
   const pho = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: pho, offset: ['start end', 'start start'] });
-  const inset = useTransform(scrollYProgress, [0, 1], [14, 0]);
-  const radius = useTransform(scrollYProgress, [0, 1], [60, 0]);
+  const inset = useTransform(scrollYProgress, [0, 1], [8, 0]);
+  const radius = useTransform(scrollYProgress, [0, 1], [36, 0]);
   const clipPath = useTransform([inset, radius], ([i, r]) => `inset(0 ${i}% round ${r}px)`);
   const y = useTransform(scrollYProgress, [0, 1], ['-12%', '0%']);
 
@@ -31,7 +31,7 @@ export default function ShopSection() {
             {t('shopTitle')}
           </Reveal>
           <Reveal as="p" delay={0.05}>
-            {t('shopText')}
+            {t('shopVisit')}
           </Reveal>
         </div>
         <Reveal className="ct" delay={0.1}>
@@ -65,7 +65,7 @@ export default function ShopSection() {
         <Reveal className="kc-map">
           <iframe src={MAP} title={t('mapTitle')} loading="lazy" allowFullScreen />
         </Reveal>
-        <a className="kc-btn y" href={ROUTE} target="_blank" rel="noopener noreferrer" style={{ justifySelf: 'start' }}>
+        <a className="kc-btn" href={ROUTE} target="_blank" rel="noopener noreferrer" style={{ justifySelf: 'start' }}>
           {t('route')}
         </a>
       </div>
