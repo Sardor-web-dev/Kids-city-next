@@ -19,6 +19,9 @@ const display = M_PLUS_Rounded_1c({
   subsets: ['latin', 'cyrillic'],
   weight: ['800', '900'],
   display: 'swap',
+  // В шрифте сотни кусков с японскими знаками. Без preload браузер качает
+  // только нужные (латиница и кириллица), а не 1,5 МБ на каждой странице.
+  preload: false,
 });
 
 const body = Rubik({
