@@ -1,6 +1,10 @@
+import { getTranslations } from 'next-intl/server';
 import CartPanel from '@/components/store/CartPanel';
 
-export const metadata = { title: 'Корзина · Kids City', robots: { index: false } };
+export async function generateMetadata() {
+  const t = await getTranslations('Store');
+  return { title: t('cart'), robots: { index: false } };
+}
 
 export default function CartPage() {
   return (

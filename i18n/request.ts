@@ -1,12 +1,13 @@
 import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
+import { routing, isLocale } from './routing';
 
-export default getRequestConfig(async () => {
-  const locales = ['en', 'ru', 'uz'];
-  const cookieStore = (await cookies()) as any;
-  let locale = cookieStore.get('locale')?.value || 'ru';
-  if (!locales.includes(locale)) {
-    locale = 'ru';
+export default getRequestConfig(async ({ requestLocale }) => {
+  // Язык из адреса (/uz/…, /en/…). Для админки и служебных страниц вне [locale] берём выбор из cookie.
+  let locale = await requestLocale;
+  if (!isLocale(locale)) {
+    const fromCookie = (await cookies()).get('locale')?.value;
+    locale = isLocale(fromCookie) ? fromCookie : routing.defaultLocale;
   }
   return {
     locale,

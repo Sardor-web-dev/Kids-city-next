@@ -1,7 +1,10 @@
 import { Geist_Mono, Onest } from 'next/font/google';
 import './globals.css';
 import './store.css';
-import { getLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { SITE, STORE, og } from '@/lib/seo';
+import type { AppLocale } from '@/i18n/routing';
 import { NextIntlClientProvider } from 'next-intl';
 import { getServerSession } from 'next-auth';
 import SessionProvider from '@/components/custom/SessionProvider';
@@ -24,38 +27,26 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export async function generateMetadata() {
-  const ogImage = `https://kidscity.uz/logo.png`;
-
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: 'Seo' });
   return {
-    metadataBase: new URL('https://www.kidscity.uz'),
-    title: 'Kids City',
-    description: 'Лучший магазин детской одежды в Самарканде',
-    ogImage: ogImage,
-    keywords:
-      'детская одежда Самарканд, детская мода, вещи для девочек, мальчиков, магазин детской одежды, kids city, детские платья, костюмы, одежда 0-10 лет',
-    openGraph: {
-      title: 'Детская одежда в Самарканде — Kids City',
-      description:
-        'Качественная детская одежда для девочек и мальчиков. Быстрая доставка по Самарканду.',
-      type: 'website',
-      siteName: 'Kids City',
-      url: 'https://www.kidscity.uz',
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: 'Kids City logo',
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Лучшая детская одежда в Самарканде - Kids City',
-      description: 'Магазин детской одежды в Самарканде. Модные вещи для мальчиков и девочек.',
-      site: '@kidscity',
-      images: [ogImage],
+    metadataBase: new URL(SITE),
+    title: { default: t('homeTitle'), template: '%s · Kids City' },
+    description: t('homeDesc'),
+    applicationName: 'Kids City',
+    openGraph: og(locale, '/', t('homeTitle'), t('homeDesc'), { url: SITE + STORE.og, alt: t('ogAlt') }),
+    twitter: { card: 'summary_large_image' },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
+    verification: { google: '0p3dzVZBftt1SfcmFS_eusWN86qGivUV6xhcrVR_x6s' },
+    icons: { icon: '/favicon.ico', apple: '/logo.png' },
+    formatDetection: { telephone: true },
+    // Местоположение магазина: учитывают Яндекс и Bing
+    other: {
+      'geo.region': 'UZ-SA',
+      'geo.placename': STORE.city[(locale as AppLocale) in STORE.city ? (locale as AppLocale) : 'ru'],
+      'geo.position': `${STORE.lat};${STORE.lng}`,
+      ICBM: `${STORE.lat}, ${STORE.lng}`,
     },
   };
 }
@@ -70,13 +61,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${body.variable} ${geistMono.variable}`}>
       <head>
-        <link rel="icon" href="https://www.kidscity.uz/favicon.ico" />
         <meta name="theme-color" content="#fbfaf7" />
-        {/* Google Search console */}
-        <meta
-          name="google-site-verification"
-          content="0p3dzVZBftt1SfcmFS_eusWN86qGivUV6xhcrVR_x6s"
-        />
 
         {/* Yandex.Metrika */}
         <Script id="yandex-metrika" strategy="afterInteractive">
