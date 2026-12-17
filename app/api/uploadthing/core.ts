@@ -1,9 +1,8 @@
 import { createUploadthing, type FileRouter } from 'uploadthing/next';
 import { UploadThingError } from 'uploadthing/server';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 const f = createUploadthing();
-
-const auth = (req: Request) => ({ id: 'fakeId' });
 
 export const ourFileRouter = {
   imageUploader: f({
@@ -16,12 +15,12 @@ export const ourFileRouter = {
       maxFileCount: 1,
     },
   })
-    .middleware(async ({ req }) => {
-      const user = await auth(req);
+    .middleware(async () => {
+      // Загружать фото товаров может только админ
+      const check = await requireAdmin();
+      if (!check.ok) throw new UploadThingError('Unauthorized');
 
-      if (!user) throw new UploadThingError('Unauthorized');
-
-      return { userId: user.id };
+      return { userId: String(check.user.id) };
     })
     .onUploadComplete(async ({ metadata, file }) => {
       console.log('Upload complete for userId:', metadata.userId);

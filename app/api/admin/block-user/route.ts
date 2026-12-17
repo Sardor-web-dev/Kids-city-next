@@ -1,8 +1,12 @@
 // app/api/admin/block-user/route.ts
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function POST(req: Request) {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+
   const { userId, block } = await req.json();
 
   if (!userId) {

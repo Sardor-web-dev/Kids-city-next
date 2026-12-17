@@ -1,10 +1,14 @@
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function DELETE(
   req: Request,
   { params }: any, // <-- string, не number!
 ) {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+
   try {
     const clothId = parseInt(params.id); // Преобразуй в число
 
@@ -18,6 +22,9 @@ export async function DELETE(
 }
 
 export async function PUT(req: Request, { params }: any) {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+
   try {
     const clothId = parseInt(params.id);
     const body = await req.json();
