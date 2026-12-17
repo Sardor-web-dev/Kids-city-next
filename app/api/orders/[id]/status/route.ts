@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import type { NextRequest } from 'next/server';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function PATCH(request: NextRequest) {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+
   try {
     const url = new URL(request.url);
     const id = url.pathname.split('/').slice(-2, -1)[0]; // Получаем ID из URL

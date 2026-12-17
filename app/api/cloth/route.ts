@@ -1,25 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function POST(request: Request) {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+  const admin = check.user;
+
   const { name, description, Image, gender, price, size } = await request.json();
-
-  const session = await getServerSession();
-
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  const admin = await prisma.user.findUnique({
-    where: {
-      email: session.user?.email || '',
-    },
-  });
-
-  if (!admin) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  }
 
   if (!name || !description || !Image || !gender || !price || !size) {
     return NextResponse.json(

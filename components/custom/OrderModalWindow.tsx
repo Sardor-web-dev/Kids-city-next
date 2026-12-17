@@ -22,15 +22,12 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useCart } from '@/contexts/CartContext';
-import { useSession } from 'next-auth/react';
 
 const OrderModal = ({ totalPrice }: { totalPrice: number }) => {
   const t = useTranslations('CartPage');
   const [open, setOpen] = useState(false);
   const [ordered, setOrdered] = useState(false);
   const [payment, setPayment] = useState('');
-  const { data: session } = useSession();
-  const userId = session?.user?.email; // или email, если id нет
   const { items, clearCart } = useCart();
 
   const data = [
@@ -50,92 +47,39 @@ const OrderModal = ({ totalPrice }: { totalPrice: number }) => {
     const number = fm.get('number');
     const email = fm.get('email');
 
-    const TELEGRAM_TOKEN = process.env.NEXT_PUBLIC_TELEGRAM_TOKEN;
-    const CHAT_IDS = process.env.NEXT_PUBLIC_TELEGRAM_CHAT_IDS?.split(',') || [];
-    const orderNumber = `ORDER-${Date.now()}`;
-
     if (!name || !surname || !adress || !number || !email || !payment) {
       toast('Пожалуйста, заполните все поля.');
       setOrdered(false);
       return;
     }
 
-    await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name,
-        surname,
-        adress,
-        number,
-        email,
-        payment,
-        items,
-        userId,
-      }),
-    });
-
     try {
-      for (const chatId of CHAT_IDS) {
-        for (const item of items) {
-          const caption = `
-🧾 Заказ: ${orderNumber}
-👕 Товар: ${item.name}
-🔢 Кол-во: ${item.quantity}
-💵 Цена: ${(item.price * item.quantity).toLocaleString()} сум
-📏 Размер: ${item.selectedSize} см
-👤 Владелец: ${name}  ${surname}
-          `;
-
-          await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendPhoto`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              chat_id: chatId,
-              photo: item.Image,
-              caption: caption,
-              parse_mode: 'Markdown',
-            }),
-          });
-        }
-
-        // Отправка общего сообщения о заказе после фоток
-        const message = `
-🧾 Заказ: ${orderNumber}
-👤 Имя: ${name}
-👤 Фамилия: ${surname}
-🏠 Адрес: ${adress}
-📞 Телефон: +998${number}
-📧 Email: ${email}
-💳 Оплата: ${payment}
-💰 Сумма: ${totalPrice.toLocaleString()} сум
-
-Перейдите по ссылке для управления заказом: https://www.kidscity.uz/admin/orders
-
-Перейдите по ссылке для создания товаров: https://www.kidscity.uz/admin
-        `;
-
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: message,
-            parse_mode: 'Markdown',
-          }),
-        });
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        // Цены и сумму сервер считает сам, отправляем только что и в каком размере
+        body: JSON.stringify({
+          name,
+          surname,
+          adress,
+          number,
+          email,
+          payment,
+          items: items.map(i => ({ id: i.id, quantity: i.quantity, selectedSize: i.selectedSize })),
+        }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) {
+        throw new Error(result.error || 'Ошибка отправки заказа.');
       }
+
       setOpen(false);
       toast('Заказ отправлен!');
       clearCart();
       setOrdered(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Ошибка отправки заказа:', error);
-      toast('Ошибка отправки заказа.');
+      toast(error?.message || 'Ошибка отправки заказа.');
       setOrdered(false);
     }
   };
