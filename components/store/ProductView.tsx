@@ -10,10 +10,12 @@ import { useShopper } from './StoreProvider';
 import { flyToBag } from './fly';
 import Heart from './Heart';
 import SizePicker from './SizePicker';
+import { Link } from '@/i18n/navigation';
 
 /** Страница вещи: большое фото, размеры с возрастом, кнопка в корзину. */
 export default function ProductView({ product: p }: { product: Product }) {
   const t = useTranslations('Store');
+  const seo = useTranslations('Seo');
   const locale = useLocale();
   const { height } = useShopper();
   const { add, openCart } = useCart();
@@ -66,7 +68,12 @@ export default function ProductView({ product: p }: { product: Product }) {
         <button className="kc-btn big" onClick={onAdd}>
           {size === null ? t('chooseSize') : t('addToCart')}
         </button>
-        <p className="kc-note">{t('deliveryNote')}</p>
+        <p className="kc-note">
+          {t('deliveryNote')}{' '}
+          <Link href="/size-guide" className="kc-link">
+            {seo('sizeLink')}
+          </Link>
+        </p>
       </div>
     </div>
   );

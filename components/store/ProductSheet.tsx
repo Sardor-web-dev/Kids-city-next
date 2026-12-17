@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X, ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

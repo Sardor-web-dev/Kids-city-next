@@ -21,14 +21,14 @@ function Title({ main, sub }: { main: string; sub: string }) {
       </span>
     ));
   return (
-    <h1 aria-label={`${main} ${sub}`}>
+    <h2 className="kc-ht" aria-label={`${main} ${sub}`}>
       <span className="a" aria-hidden="true">
         {words(main)}
       </span>
       <span className="b" aria-hidden="true">
         {words(sub)}
       </span>
-    </h1>
+    </h2>
   );
 }
 
@@ -169,7 +169,7 @@ export default function Hero({ products }: { products: Product[] }) {
   return (
     <section ref={hero} className="kc kc-hero" id="top" onPointerMove={wind}>
       <motion.div className="kc-w top" style={reduce ? undefined : { y: titleY, opacity: titleO }}>
-        <p className="kc-eyebrow">{t('heroEyebrow')}</p>
+        <h1 className="kc-eyebrow">{t('heroEyebrow')}</h1>
         <Title key={gender + locale} main={gender === 'girl' ? t('heroGirl') : t('heroBoy')} sub={t('heroSub')} />
         <Segmented id="sex" value={gender} options={options} onChange={setGender} label={t('forWhom')} />
       </motion.div>

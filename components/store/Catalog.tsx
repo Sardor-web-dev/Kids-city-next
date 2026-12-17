@@ -17,10 +17,13 @@ export default function Catalog({
   products,
   initialGender,
   page = false,
+  title,
 }: {
   products: Product[];
   initialGender?: Gender;
   page?: boolean;
+  /** Заголовок страницы вместо «Весь магазин», например «Одежда для девочек». */
+  title?: string;
 }) {
   const t = useTranslations('Store');
   const { height, setHeight, heightOn, setHeightOn, filterGender, setFilterGender } = useShopper();
@@ -66,7 +69,7 @@ export default function Catalog({
     <section className="kc kc-cat" id="catalog" style={{ paddingTop: page ? 'clamp(32px,5vw,72px)' : 'clamp(64px,9vw,130px)' }}>
       <div className="kc-w">
         <Reveal className="kc-hdr">
-          <Title className="kc-h2">{t('catalogTitle')}</Title>
+          <Title className="kc-h2">{title ?? t('catalogTitle')}</Title>
           <p>{t('catalogText')}</p>
         </Reveal>
       </div>

@@ -5,6 +5,7 @@ import type { Product } from '@/lib/store';
 import { photo } from '@/lib/img';
 import { addSwing } from './motion';
 import { HangerSvg } from './Hanger';
+import { useLocalePath } from '@/i18n/navigation';
 
 /** Фото вещи на проволочной вешалке. Качается от курсора, ленты и прокрутки штанги. */
 export default function HangItem({
@@ -23,6 +24,7 @@ export default function HangItem({
   group?: string;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const lp = useLocalePath();
   const swing = useRef<ReturnType<typeof addSwing> | null>(null);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function HangItem({
     <a
       ref={ref}
       className="kc-hang"
-      href={`/products/${product.id}`}
+      href={lp(`/products/${product.id}`)}
       aria-label={product.name}
       draggable={false}
       style={{ '--d': `${index * 70}ms` } as React.CSSProperties}

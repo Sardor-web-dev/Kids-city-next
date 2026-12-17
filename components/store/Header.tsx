@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
+import { localePath } from '@/i18n/routing';
 import { useLocale, useTranslations } from 'next-intl';
 import { Heart, ShoppingBag, User } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
@@ -17,7 +18,7 @@ const LANGS = [
 
 export function LangSwitch() {
   const locale = useLocale();
-  const router = useRouter();
+  const pathname = usePathname();
   const t = useTranslations('Store');
   return (
     <div className="kc-lang" role="group" aria-label={t('language')}>
@@ -30,8 +31,12 @@ export function LangSwitch() {
           title={l.name}
           aria-label={l.name}
           onClick={() => {
+            if (l.code === locale) return;
             document.cookie = `locale=${l.code}; path=/; max-age=31536000; samesite=lax`;
-            router.refresh();
+            // У каждого языка свой адрес (/uz/…, /en/…). Перезагружаем страницу целиком,
+            // чтобы язык сменился и в шапке, и в тексте страницы.
+            const { search, hash } = window.location;
+            window.location.assign(localePath(l.code, pathname) + search + hash);
           }}
         >
           {l.label}

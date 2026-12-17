@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { softMotion } from './motion';
 import { useGenderLink } from './Header';
@@ -8,6 +8,7 @@ import { useGenderLink } from './Header';
 /** Подвал в духе Apple: мелко, спокойно, всё по колонкам. Сверху полоска цветами пакета с логотипа. */
 export default function Footer() {
   const t = useTranslations('Store');
+  const seo = useTranslations('Seo');
   const genderLink = useGenderLink();
 
   return (
@@ -34,6 +35,7 @@ export default function Footer() {
           <b>{t('footerHelp')}</b>
           <Link href="/#shop">{t('navShop')}</Link>
           <Link href="/#faq">{t('navFaq')}</Link>
+          <Link href="/size-guide">{seo('sizeLink')}</Link>
           <Link href="/profile">{t('profile')}</Link>
           <Link href="/favorites">{t('favorites')}</Link>
         </nav>

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
 
 /** Простая страница-заглушка: большая цифра или слово, заголовок, текст и кнопка в магазин. */
