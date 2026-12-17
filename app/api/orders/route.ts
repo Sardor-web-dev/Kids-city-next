@@ -49,8 +49,14 @@ export async function POST(req: Request) {
     // Заказ привязываем к тому, кто вошёл, а не к email из формы
     const session = await getServerSession(authOptions);
     const user = session?.user?.email
-      ? await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } })
+      ? await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true, isBlocked: true } })
       : null;
+    if (user?.isBlocked) {
+      return NextResponse.json(
+        { success: false, error: 'Аккаунт заблокирован. Позвоните нам, оформим заказ по телефону.' },
+        { status: 403 },
+      );
+    }
 
     const newOrder = await prisma.order.create({
       data: {

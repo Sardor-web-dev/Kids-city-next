@@ -1,8 +1,7 @@
-export default function UnauthorizedPage() {
-  return (
-    <div className="p-10 text-center">
-      <h1 className="text-2xl font-bold">Доступ запрещён</h1>
-      <p>У вас нет прав для просмотра этой страницы.</p>
-    </div>
-  );
+import { getTranslations } from 'next-intl/server';
+import StatusPage from '@/components/store/StatusPage';
+
+export default async function UnauthorizedPage() {
+  const t = await getTranslations('Store');
+  return <StatusPage big="403" title={t('noAccessTitle')} text={t('noAccessText')} />;
 }

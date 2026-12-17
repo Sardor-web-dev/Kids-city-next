@@ -1,26 +1,40 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import type { Gender, Product } from '@/lib/store';
 
-export type CartItem = {
+/** Строка корзины. Одна и та же вещь в двух размерах — это две строки. */
+export type CartLine = {
+  key: string;
   id: number;
   name: string;
-  Image: string;
-  description: string;
+  image: string;
   price: number;
+  gender: Gender;
+  size: string;
   quantity: number;
-  gender: string;
-  authorId: number;
-  selectedSize: string;
 };
 
 type CartContextType = {
-  items: CartItem[];
-  addItem: (item: CartItem) => void;
-  removeItem: (id: number) => void;
-  clearCart: () => void;
-  removeFromCart: (id: number) => void;
+  lines: CartLine[];
+  count: number;
+  total: number;
+  /** Корзина уже прочитана из браузера. До этого счётчик не показываем, чтобы не мигал ноль. */
+  ready: boolean;
+  add: (product: Product, size: string | number) => void;
+  setQuantity: (key: string, quantity: number) => void;
+  remove: (key: string) => void;
+  clear: () => void;
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  /** Растёт при каждом добавлении, по нему подпрыгивает сумка в шапке. */
+  bump: number;
 };
+
+const STORAGE_KEY = 'cartItems';
+const MAX_QUANTITY = 50;
+const lineKey = (id: number, size: string) => `${id}:${size}`;
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -30,56 +44,102 @@ export const useCart = () => {
   return context;
 };
 
-export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [items, setItems] = useState<CartItem[]>([]);
-
-  // Загружаем корзину из localStorage при старте
-  useEffect(() => {
-    const stored = localStorage.getItem('cartItems');
-    if (stored) {
-      setItems(JSON.parse(stored));
+/** Читает корзину, в том числе в старом формате сайта (Image, selectedSize). */
+export function readStored(raw: string | null): CartLine[] {
+  if (!raw) return [];
+  try {
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    const merged = new Map<string, CartLine>();
+    for (const x of data) {
+      if (!x || typeof x !== 'object') continue;
+      const id = Number(x.id);
+      const size = String(x.size ?? x.selectedSize ?? '').trim();
+      const quantity = Math.max(1, Math.min(MAX_QUANTITY, Math.floor(Number(x.quantity) || 1)));
+      if (!Number.isInteger(id) || id <= 0 || !size) continue;
+      const key = lineKey(id, size);
+      const prev = merged.get(key);
+      merged.set(key, {
+        key,
+        id,
+        name: String(x.name ?? ''),
+        image: String(x.image ?? x.Image ?? ''),
+        price: Number(x.price) || 0,
+        gender: x.gender === 'boy' ? 'boy' : 'girl',
+        size,
+        quantity: Math.min(MAX_QUANTITY, (prev?.quantity ?? 0) + quantity),
+      });
     }
+    return [...merged.values()];
+  } catch {
+    return [];
+  }
+}
+
+export const CartProvider = ({ children }: { children: ReactNode }) => {
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [ready, setReady] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const [bump, setBump] = useState(0);
+
+  useEffect(() => {
+    setLines(readStored(localStorage.getItem(STORAGE_KEY)));
+    setReady(true);
+    // Корзина в другой вкладке поменялась, подтягиваем
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) setLines(readStored(e.newValue));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Сохраняем корзину в localStorage при изменении
   useEffect(() => {
-    localStorage.setItem('cartItems', JSON.stringify(items));
-  }, [items]);
+    if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  }, [lines, ready]);
 
-  const addItem = (item: CartItem) => {
-    setItems(prev => {
-      const existing = prev.find(i => i.id === item.id);
-      if (existing) {
-        return prev.map(i =>
-          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i,
-        );
+  const add = useCallback((product: Product, rawSize: string | number) => {
+    const size = String(rawSize);
+    const key = lineKey(product.id, size);
+    setLines(prev => {
+      const hit = prev.find(l => l.key === key);
+      if (hit) {
+        return prev.map(l => (l.key === key ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + 1) } : l));
       }
-      return [...prev, item];
+      return [
+        ...prev,
+        {
+          key,
+          id: product.id,
+          name: product.name,
+          image: product.image,
+          price: product.price,
+          gender: product.gender,
+          size,
+          quantity: 1,
+        },
+      ];
     });
-  };
+    setBump(b => b + 1);
+  }, []);
 
-  const removeItem = (id: number) => {
-    setItems(prev => {
-      const target = prev.find(i => i.id === id);
-      if (target && target.quantity > 1) {
-        return prev.map(i => (i.id === id ? { ...i, quantity: i.quantity - 1 } : i));
-      }
-      return prev.filter(item => item.id !== id);
-    });
-  };
+  const setQuantity = useCallback((key: string, quantity: number) => {
+    setLines(prev =>
+      quantity < 1
+        ? prev.filter(l => l.key !== key)
+        : prev.map(l => (l.key === key ? { ...l, quantity: Math.min(MAX_QUANTITY, Math.floor(quantity)) } : l)),
+    );
+  }, []);
 
-  const removeFromCart = (id: number) => {
-    setItems(prevItems => prevItems.filter(item => item.id !== id));
-  };
+  const remove = useCallback((key: string) => setLines(prev => prev.filter(l => l.key !== key)), []);
+  const clear = useCallback(() => setLines([]), []);
+  const openCart = useCallback(() => setOpen(true), []);
+  const closeCart = useCallback(() => setOpen(false), []);
 
-  const clearCart = () => {
-    setItems([]);
-    localStorage.removeItem('cartItems');
-  };
+  const value = useMemo<CartContextType>(() => {
+    const count = lines.reduce((s, l) => s + l.quantity, 0);
+    const total = lines.reduce((s, l) => s + l.quantity * l.price, 0);
+    return { lines, count, total, ready, add, setQuantity, remove, clear, isOpen, openCart, closeCart, bump };
+  }, [lines, ready, add, setQuantity, remove, clear, isOpen, openCart, closeCart, bump]);
 
-  return (
-    <CartContext.Provider value={{ items, addItem, removeItem, clearCart, removeFromCart }}>
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };
