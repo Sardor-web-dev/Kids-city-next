@@ -1,19 +1,31 @@
-import { Geist, Geist_Mono, Inter } from 'next/font/google';
+import { Geist_Mono, M_PLUS_Rounded_1c, Rubik } from 'next/font/google';
 import './globals.css';
+import './store.css';
 import { getLocale } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { getServerSession } from 'next-auth';
 import SessionProvider from '@/components/custom/SessionProvider';
-import Header from '@/components/custom/Header';
-import Footer from '@/components/custom/Footer';
 import Script from 'next/script';
 import { CartProvider } from '@/contexts/CartContext';
 import { Toaster } from '@/components/ui/sonner';
 import LayoutWrapper from '@/components/custom/LayoutWrapper';
+import { FavoritesProvider } from '@/contexts/FavoritesContext';
+import StoreProvider from '@/components/store/StoreProvider';
+import { seasonOf } from '@/lib/store';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+// Заголовки: округлый жирный шрифт, как буквы на логотипе. Текст: Rubik.
+const display = M_PLUS_Rounded_1c({
+  variable: '--font-display',
+  subsets: ['latin', 'cyrillic'],
+  weight: ['800', '900'],
+  display: 'swap',
+});
+
+const body = Rubik({
+  variable: '--font-body',
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
 });
 
 const geistMono = Geist_Mono({
@@ -21,16 +33,11 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-});
-
 export async function generateMetadata() {
   const ogImage = `https://kidscity.uz/logo.png`;
 
   return {
+    metadataBase: new URL('https://www.kidscity.uz'),
     title: 'Kids City',
     description: 'Лучший магазин детской одежды в Самарканде',
     ogImage: ogImage,
@@ -70,12 +77,10 @@ export default async function RootLayout({
   const locale = await getLocale();
   const session = await getServerSession();
   return (
-    <html lang={locale}>
+    <html lang={locale} className={`${display.variable} ${body.variable} ${geistMono.variable}`}>
       <head>
         <link rel="icon" href="https://www.kidscity.uz/favicon.ico" />
-        <link rel="canonical" href="https://www.kidscity.uz" />
-
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#2440e0" />
         {/* Google Search console */}
         <meta
           name="google-site-verification"
@@ -103,7 +108,7 @@ export default async function RootLayout({
           `}
         </Script>
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}>
+      <body className="antialiased">
         {/* Yandex.Metrika noscript fallback */}
         <noscript>
           <div>
@@ -118,10 +123,14 @@ export default async function RootLayout({
         <SessionProvider session={session}>
           <NextIntlClientProvider locale={locale}>
             <CartProvider>
-              <LayoutWrapper>
-                {children}
-                <Toaster />
-              </LayoutWrapper>
+              <FavoritesProvider>
+                <StoreProvider>
+                  <LayoutWrapper season={seasonOf()}>
+                    {children}
+                    <Toaster position="top-center" />
+                  </LayoutWrapper>
+                </StoreProvider>
+              </FavoritesProvider>
             </CartProvider>
           </NextIntlClientProvider>
         </SessionProvider>

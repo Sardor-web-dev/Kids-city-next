@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/requireAdmin';
 
 export async function DELETE(
@@ -13,6 +14,7 @@ export async function DELETE(
     const clothId = parseInt(params.id); // Преобразуй в число
 
     await prisma.cloth.delete({ where: { id: clothId } });
+    revalidateTag('products');
 
     return NextResponse.json({ message: 'Товар удалён' });
   } catch (error) {
@@ -41,6 +43,7 @@ export async function PUT(req: Request, { params }: any) {
       },
     });
 
+    revalidateTag('products');
     return NextResponse.json(updated);
   } catch (error) {
     console.error('Ошибка обновления:', error);

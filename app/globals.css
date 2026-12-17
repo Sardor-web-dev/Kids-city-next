@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'tailwindcss';
 
 @import 'uploadthing/tw/v4';
 @source "../node_modules/@uploadthing/react/dist"; /** <-- depends on your project structure */
@@ -10,7 +9,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-body);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -52,38 +51,39 @@ html {
 }
 
 :root {
-  --radius: 1.5rem;
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.11 0.003 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.11 0.003 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.11 0.003 240);
-  --primary: oklch(0.38 0.12 285);
-  --primary-foreground: oklch(0.995 0 0);
-  --secondary: oklch(0.96 0.006 240);
-  --secondary-foreground: oklch(0.11 0.003 240);
-  --muted: oklch(0.95 0.002 0);
-  --muted-foreground: oklch(0.40 0.003 240);
-  --accent: oklch(0.70 0.14 58);
-  --accent-foreground: oklch(0.11 0.003 240);
-  --destructive: oklch(0.58 0.22 25);
-  --border: oklch(0.94 0.001 240);
-  --input: oklch(0.97 0 240);
-  --ring: oklch(0.38 0.12 285);
-  --chart-1: oklch(0.38 0.12 285);
-  --chart-2: oklch(0.70 0.14 58);
-  --chart-3: oklch(0.55 0.08 200);
-  --chart-4: oklch(0.58 0.22 25);
-  --chart-5: oklch(0.50 0.08 320);
-  --sidebar: oklch(0.99 0 0);
-  --sidebar-foreground: oklch(0.11 0.003 240);
-  --sidebar-primary: oklch(0.38 0.12 285);
-  --sidebar-primary-foreground: oklch(0.995 0 0);
-  --sidebar-accent: oklch(0.70 0.14 58);
-  --sidebar-accent-foreground: oklch(0.11 0.003 240);
-  --sidebar-border: oklch(0.94 0.001 240);
-  --sidebar-ring: oklch(0.38 0.12 285);
+  /* Цвета логотипа Kids City: синий, жёлтый, красный, зелёный */
+  --radius: 1.25rem;
+  --background: #ffffff;
+  --foreground: #141a4a;
+  --card: #ffffff;
+  --card-foreground: #141a4a;
+  --popover: #ffffff;
+  --popover-foreground: #141a4a;
+  --primary: #2440e0;
+  --primary-foreground: #ffffff;
+  --secondary: #e8eeff;
+  --secondary-foreground: #141a4a;
+  --muted: #eef1ff;
+  --muted-foreground: #545b86;
+  --accent: #ffcb3d;
+  --accent-foreground: #141a4a;
+  --destructive: #e2452f;
+  --border: #d9def3;
+  --input: #c9d0ec;
+  --ring: #2440e0;
+  --chart-1: #2440e0;
+  --chart-2: #ffcb3d;
+  --chart-3: #15894a;
+  --chart-4: #e2452f;
+  --chart-5: #545b86;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #141a4a;
+  --sidebar-primary: #2440e0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffcb3d;
+  --sidebar-accent-foreground: #141a4a;
+  --sidebar-border: #d9def3;
+  --sidebar-ring: #2440e0;
 }
 
 .dark {
@@ -126,5 +126,8 @@ html {
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-body), system-ui, sans-serif;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 }

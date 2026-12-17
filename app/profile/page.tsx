@@ -1,130 +1,119 @@
 'use client';
-import { Button } from '@/components/ui/button';
-import { signIn, signOut, useSession } from 'next-auth/react';
+
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { signIn, signOut, useSession } from 'next-auth/react';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatPrice } from '@/lib/store';
+
+type OrderItem = { id: number; name: string; Image: string; quantity: number; selectedSize?: string; price?: number };
+type Order = { id: string; createdAt: string; status: string; total?: number; items: OrderItem[] };
 
 export default function Profile() {
-  const { data: session } = useSession();
-  const [orders, setOrders] = useState<any[]>([]);
-  const t = useTranslations('ProfilePage');
+  const { data: session, status } = useSession();
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const t = useTranslations('Store');
+  const locale = useLocale();
 
   useEffect(() => {
-    if (session?.user) {
-      fetch('/api/orders/user')
-        .then(res => res.json())
-        .then(data => setOrders(data.orders));
-    }
-  }, [session]);
+    if (status !== 'authenticated') return;
+    fetch('/api/orders/user')
+      .then(r => (r.ok ? r.json() : { orders: [] }))
+      .then(d => setOrders(Array.isArray(d.orders) ? d.orders : []))
+      .catch(() => setOrders([]));
+  }, [status]);
 
-  if (!session) {
+  if (status === 'loading') return <div className="kc kc-center" />;
+
+  if (status === 'unauthenticated' || !session) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="flex min-h-screen items-center justify-center px-4 py-16"
-      >
-        <div className="w-full max-w-md space-y-8 rounded-3xl border border-border bg-card p-8 text-center">
-          <div>
-            <h2 className="text-3xl font-bold text-foreground">Вы не авторизованы</h2>
-            <p className="mt-3 text-lg text-foreground/70">Войдите, чтобы просматривать профиль и ваши заказы.</p>
-          </div>
-          <Button
-            className="w-full cursor-pointer rounded-xl bg-primary px-8 py-3 font-semibold text-primary-foreground transition-all duration-200 hover:shadow-lg"
-            onClick={() => signIn()}
-          >
-            Войти
-          </Button>
+      <div className="kc kc-center">
+        <div>
+          <h1 className="kc-h2">{t('signedOutTitle')}</h1>
+          <p style={{ fontSize: 18 }}>{t('profileText')}</p>
+          <button className="kc-btn y" onClick={() => signIn(undefined, { callbackUrl: '/profile' })}>
+            {t('signIn')}
+          </button>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
+  const statusText = (s: string) =>
+    s === 'done' ? t('statusDone') : s === 'canceled' ? t('statusCanceled') : t('statusProcess');
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale === 'en' ? 'en-GB' : locale === 'uz' ? 'uz-Latn-UZ' : 'ru-RU', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+
   return (
-    <div className="mx-auto w-full max-w-[1250px] px-3 sm:px-4 py-8 sm:py-12 md:py-16 pb-28 sm:pb-12">
-      {session.user?.isBlocked && (
-        <div className="mb-6 sm:mb-8 flex items-center gap-3 rounded-xl sm:rounded-2xl border border-destructive/20 bg-destructive/10 p-3 sm:p-4 text-destructive text-sm sm:text-base">
-          <span className="text-xl sm:text-2xl">🚫</span>
-          <p className="font-medium">Ваш аккаунт заблокирован</p>
-        </div>
-      )}
-
-      <div className="mb-8 sm:mb-12 rounded-xl sm:rounded-2xl border border-border/30 bg-card p-4 sm:p-8">
-        <h1 className="mb-6 sm:mb-8 text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">{t('title')}</h1>
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
-          <div className="rounded-lg bg-muted/50 p-3 sm:p-4">
-            <p className="text-xs sm:text-sm font-medium text-foreground/60">{t('name')}</p>
-            <p className="mt-1.5 text-sm sm:text-lg font-semibold text-foreground truncate">{session.user.name}</p>
+    <div className="kc kc-page">
+      <div className="kc-w" style={{ display: 'grid', gap: 'clamp(28px,4vw,48px)' }}>
+        <div className="kc-row sp" style={{ alignItems: 'flex-end' }}>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <h1 className="kc-h2">{session.user?.name || t('profile')}</h1>
+            <span className="kc-dim">{session.user?.email}</span>
           </div>
-          <div className="rounded-lg bg-muted/50 p-3 sm:p-4">
-            <p className="text-xs sm:text-sm font-medium text-foreground/60">{t('email')}</p>
-            <p className="mt-1.5 text-sm sm:text-lg font-semibold text-foreground truncate">{session.user.email}</p>
-          </div>
-          <div className="rounded-lg bg-muted/50 p-3 sm:p-4">
-            <p className="text-xs sm:text-sm font-medium text-foreground/60">{t('role')}</p>
-            <p className="mt-1.5 text-sm sm:text-lg font-semibold text-primary capitalize">{session.user.role}</p>
+          <div className="kc-row">
+            {session.user?.role === 'ADMIN' && (
+              <Link href="/admin" className="kc-btn ice">
+                {t('admin')}
+              </Link>
+            )}
+            <button className="kc-btn ice" onClick={() => signOut({ callbackUrl: '/' })}>
+              {t('signOut')}
+            </button>
           </div>
         </div>
-      </div>
 
-      <div className="mb-8 sm:mb-12">
-        <h2 className="mb-6 sm:mb-8 text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">{t('orders')}</h2>
-        {orders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-4 sm:gap-6 rounded-xl sm:rounded-2xl border border-border/30 bg-card p-6 sm:p-12">
-            <p className="text-sm sm:text-lg text-foreground/70">{t('error')}</p>
-            <a href="/catalogue" className="rounded-lg bg-primary px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold text-primary-foreground transition-all duration-200 hover:shadow-lg">
-              Посмотреть товары
-            </a>
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {orders.map(order => (
-              <motion.div
-                key={order.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:shadow-lg hover:border-primary"
-              >
-                <p className="mb-3 text-xs font-medium text-foreground/60 uppercase">
-                  {new Date(order.createdAt).toLocaleDateString()}
-                </p>
-                <p className="mb-4 inline-block rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-                  {(order.status === 'canceled' && t('canceled')) ||
-                    (order.status === 'process' && t('process')) ||
-                    (order.status === 'done' && t('done'))}
-                </p>
-                <div className="space-y-3">
-                  {order.items.map((item: any) => (
-                    <div key={item.id} className="flex items-center gap-3 rounded-lg bg-muted p-2">
-                      <img
-                        src={item.Image}
-                        alt={item.name}
-                        className="h-12 w-12 rounded-md object-cover"
-                      />
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground line-clamp-1">
-                          {item.name}
-                        </p>
-                        <p className="text-xs text-foreground/60">×{item.quantity}</p>
-                      </div>
-                    </div>
-                  ))}
+        {session.user?.isBlocked && <p className="kc-note">{t('blockedOrder')}</p>}
+
+        <section style={{ display: 'grid', gap: 18 }}>
+          <h2 className="kc-h3" style={{ fontSize: 28 }}>
+            {t('myOrders')}
+          </h2>
+          {orders !== null && orders.length === 0 && (
+            <div className="kc-box" style={{ display: 'grid', gap: 14, justifyItems: 'start' }}>
+              <p style={{ fontSize: 18 }}>{t('noOrders')}</p>
+              <Link href="/#catalog" className="kc-btn">
+                {t('goShopping')}
+              </Link>
+            </div>
+          )}
+          <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}>
+            {orders?.map(o => (
+              <article key={o.id} className="kc-box" style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+                <div className="kc-row sp">
+                  <b>{t('orderFrom', { date: date(o.createdAt) })}</b>
+                  <span className={`kc-status ${o.status}`}>{statusText(o.status)}</span>
                 </div>
-              </motion.div>
+                {o.items.map((it, i) => (
+                  <div key={i} className="kc-row" style={{ flexWrap: 'nowrap' }}>
+                    <img src={it.Image} alt="" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', flex: 'none' }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 500 }}>{it.name}</div>
+                      <span className="kc-dim" style={{ fontSize: 15 }}>
+                        {it.selectedSize ? `${t('lineSize', { size: it.selectedSize })} · ` : ''}
+                        {t('qty', { count: it.quantity })}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                {typeof o.total === 'number' && o.total > 0 && (
+                  <div className="kc-row sp kc-num" style={{ fontWeight: 700, fontSize: 19 }}>
+                    <span>{t('total')}</span>
+                    <span>
+                      {formatPrice(o.total)} {t('sum')}
+                    </span>
+                  </div>
+                )}
+              </article>
             ))}
           </div>
-        )}
+        </section>
       </div>
-
-      <Button
-        onClick={() => signOut()}
-        className="cursor-pointer rounded-lg bg-destructive px-6 py-2 font-semibold text-destructive-foreground transition-all duration-200 hover:shadow-lg"
-      >
-        {t('leave')}
-      </Button>
     </div>
   );
 }

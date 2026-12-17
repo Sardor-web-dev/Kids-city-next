@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/requireAdmin';
 
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateTag('products');
     return NextResponse.json(cloth, { status: 201 });
   } catch (error) {
     console.error('Server error:', error);

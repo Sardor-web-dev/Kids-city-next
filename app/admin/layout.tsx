@@ -4,7 +4,6 @@ import { getServerSession } from 'next-auth';
 import SessionProvider from '@/components/custom/SessionProvider';
 import { Toaster } from '@/components/ui/sonner';
 import Header from '../../components/custom/AdminHeader';
-import Footer from '@/components/custom/Footer';
 
 export default async function AdminLayout({
   children,
@@ -20,7 +19,6 @@ export default async function AdminLayout({
           <Header />
           {children}
           <Toaster />
-          <Footer />
         </section>
       </NextIntlClientProvider>
     </SessionProvider>
