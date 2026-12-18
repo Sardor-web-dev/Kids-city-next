@@ -10,14 +10,18 @@ import { toProduct, type Product } from '@/lib/store';
 
 const select = { id: true, name: true, description: true, Image: true, gender: true, price: true, size: true };
 
-/** Все товары, новые первыми. Кэш на минуту, чтобы не ходить в базу на каждый заход. */
+/**
+ * Все товары, новые первыми. Кэш на час: правки товаров через админку сразу
+ * сбрасывают его через revalidateTag('products'), а таймер нужен только на случай
+ * правок мимо API. С кэшем на минуту витрина будила базу Neon круглые сутки.
+ */
 export const getProducts = unstable_cache(
   async (): Promise<Product[]> => {
     const rows = await prisma.cloth.findMany({ select, orderBy: { id: 'desc' } });
     return rows.map(toProduct);
   },
   ['store-products'],
-  { revalidate: 60, tags: ['products'] },
+  { revalidate: 3600, tags: ['products'] },
 );
 
 export async function getProduct(id: number): Promise<Product | null> {
